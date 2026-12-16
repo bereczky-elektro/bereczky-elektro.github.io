@@ -88,6 +88,8 @@
   .cap{position:absolute;left:0;right:0;bottom:0;padding:24px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:14px}
   .cap small{display:block;color:var(--accent);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
   .item.hide{display:none}
+  .item-3d{display:block}
+  .badge3d{position:absolute;top:12px;left:12px;background:var(--accent);color:#06121a;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;box-shadow:0 0 16px rgba(34,211,197,.5)}
   .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
   .lightbox.on{display:flex}
   .lightbox img{max-width:100%;max-height:85vh;border-radius:8px}
@@ -162,7 +164,7 @@
     <div class="stats">
       <div><b>Erős- és gyengeáram</b><span>egy szakembertől</span></div>
       <div><b>Ingyenes felmérés</b><span>a helyszínen</span></div>
-      <div><b>Sárvár és környéke</b><span>kiszállási terület</span></div>
+      <div><b>Sárvár + 30 km</b><span>kiszállási terület</span></div>
     </div>
   </div>
 </header>
@@ -211,6 +213,18 @@
         <p>Világítás, redőny, fűtés és egyéb eszközök vezérlése egy helyről.</p>
         <ul><li>Okos kapcsolók, időzítések</li><li>Redőny- és világításvezérlés</li><li>Rendszerek összekötése</li></ul>
       </div>
+      <div class="card">
+        <div class="ico"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2"/></svg></div>
+        <h3>Vezérlések, szekrényépítés</h3>
+        <p>Vezérlőszekrények és panelek összeállítása, áttekinthető, feliratozott bekötéssel.</p>
+        <ul><li>Sorompók, kapuk vezérlése</li><li>Relés és okos vezérlések</li><li>Rendezett kábelezés, dokumentálás</li></ul>
+      </div>
+      <div class="card">
+        <div class="ico"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2 3 7l9 5 9-5-9-5z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/></svg></div>
+        <h3>Látványterv és helyszínrajz</h3>
+        <p>Mielőtt fúrnánk: megmutatom, hova kerülnek a kamerák és mit fognak látni.</p>
+        <ul><li>Felülnézeti elhelyezési vázlat</li><li>Forgatható 3D látványterv</li><li>Látószögek, lefedettség szemléltetése</li></ul>
+      </div>
     </div>
   </div>
 </section>
@@ -229,28 +243,44 @@
       <button data-f="riaszto">Riasztó</button>
       <button data-f="kamera">Kamera</button>
       <button data-f="halozat">Hálózat</button>
+      <button data-f="vezerles">Vezérlések</button>
       <button data-f="auto">Automatizálás</button>
+      <button data-f="terv">Látványtervek</button>
     </div>
 
     <!--
-      KÉPEK CSERÉJE:
-      1. Hozz létre egy "kepek" mappát az index.html mellett, és töltsd bele a fotókat.
-      2. Egy-egy elemben cseréld a <div class="ph">...</div> részt erre:
-           <img src="kepek/fajlnev.jpg" alt="Rövid leírás" loading="lazy">
-      3. A data-cat érték dönti el, melyik szűrőnél jelenik meg
-         (villany, kapu, riaszto, kamera, halozat, auto).
-      Új munkához másold le egy teljes <div class="item">...</div> blokkot.
+      ÚJ KÉP HOZZÁADÁSA:
+      1. Töltsd fel a képet a "kepek" mappába (nagy méret) ÉS a "kepek/kicsi" mappába (ugyanaz a fájlnév).
+      2. Másolj le egy <div class="item"> ... </div> sort, és írd át benne a fájlnevet és a feliratot.
+      3. data-cat értékek: villany, kapu, riaszto, kamera, halozat, vezerles, auto, terv
     -->
     <div class="gallery" id="gallery">
-      <div class="item" data-cat="villany"><div class="ph"><div><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Fotó helye</div></div><div class="cap"><small>Villanyszerelés</small>Elosztószekrény kiépítése</div></div>
-      <div class="item" data-cat="kapu"><div class="ph"><div><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Fotó helye</div></div><div class="cap"><small>Kapumozgató</small>Tolókapu motor telepítése</div></div>
-      <div class="item" data-cat="kamera"><div class="ph"><div><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Fotó helye</div></div><div class="cap"><small>Kamerarendszer</small>Családi ház kamerarendszer</div></div>
-      <div class="item" data-cat="riaszto"><div class="ph"><div><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Fotó helye</div></div><div class="cap"><small>Riasztó</small>Riasztóközpont és kezelő</div></div>
-      <div class="item" data-cat="halozat"><div class="ph"><div><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Fotó helye</div></div><div class="cap"><small>Hálózat</small>Rack szekrény, patch panel</div></div>
-      <div class="item" data-cat="auto"><div class="ph"><div><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Fotó helye</div></div><div class="cap"><small>Automatizálás</small>Okos világításvezérlés</div></div>
-      <div class="item" data-cat="kapu"><div class="ph"><div><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Fotó helye</div></div><div class="cap"><small>Kapumozgató</small>Szárnyas kapu automatika</div></div>
-      <div class="item" data-cat="kamera"><div class="ph"><div><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Fotó helye</div></div><div class="cap"><small>Kamerarendszer</small>Telephely megfigyelőrendszer</div></div>
-      <div class="item" data-cat="villany"><div class="ph"><div><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Fotó helye</div></div><div class="cap"><small>Villanyszerelés</small>Lakásfelújítás villanyszerelése</div></div>
+      <a class="item item-3d" data-cat="terv" href="terv-3d.html" target="_blank"><img src="kepek/kicsi/terv-3d.jpg" alt="Interaktív 3D kameraterv" loading="lazy"><span class="badge3d">3D · kattints és forgasd</span><div class="cap"><small>Látványterv</small>Interaktív 3D kameraterv</div></a>
+      <div class="item" data-cat="terv" data-full="kepek/terv-felulnezet-7-kamera.jpg"><img src="kepek/kicsi/terv-felulnezet-7-kamera.jpg" alt="Felülnézeti kamerakiosztás, 7 kamera" loading="lazy"><div class="cap"><small>Látványterv</small>Felülnézeti kamerakiosztás, 7 kamera</div></div>
+      <div class="item" data-cat="terv" data-full="kepek/terv-hetvegi-haz.jpg"><img src="kepek/kicsi/terv-hetvegi-haz.jpg" alt="Hétvégi ház, WiFi kamerák látószögei" loading="lazy"><div class="cap"><small>Látványterv</small>Hétvégi ház, WiFi kamerák látószögei</div></div>
+      <div class="item" data-cat="kamera" data-full="kepek/kamera-oszlop-tobb-kamera.jpg"><img src="kepek/kicsi/kamera-oszlop-tobb-kamera.jpg" alt="Oszlopra szerelt többkamerás megfigyelés" loading="lazy"><div class="cap"><small>Kamerarendszer</small>Oszlopra szerelt többkamerás megfigyelés</div></div>
+      <div class="item" data-cat="kamera" data-full="kepek/kamera-oszlop-bejarat.jpg"><img src="kepek/kicsi/kamera-oszlop-bejarat.jpg" alt="Kamera egyedi oszlopon, bejárati útnál" loading="lazy"><div class="cap"><small>Kamerarendszer</small>Kamera egyedi oszlopon, bejárati útnál</div></div>
+      <div class="item" data-cat="kamera" data-full="kepek/kamera-epulet-radiolink.jpg"><img src="kepek/kicsi/kamera-epulet-radiolink.jpg" alt="Épület körbekamerázása rádiós összeköttetéssel" loading="lazy"><div class="cap"><small>Kamerarendszer</small>Épület körbekamerázása rádiós összeköttetéssel</div></div>
+      <div class="item" data-cat="kamera" data-full="kepek/kamera-homlokzat.jpg"><img src="kepek/kicsi/kamera-homlokzat.jpg" alt="Homlokzati kamera, rendezett kábelvezetés" loading="lazy"><div class="cap"><small>Kamerarendszer</small>Homlokzati kamera, rendezett kábelvezetés</div></div>
+      <div class="item" data-cat="kamera" data-full="kepek/kamera-epuletsarok.jpg"><img src="kepek/kicsi/kamera-epuletsarok.jpg" alt="Kamera épületsarokra szerelve" loading="lazy"><div class="cap"><small>Kamerarendszer</small>Kamera épületsarokra szerelve</div></div>
+      <div class="item" data-cat="kamera" data-full="kepek/kamera-oszlop-ut-mellett.jpg"><img src="kepek/kicsi/kamera-oszlop-ut-mellett.jpg" alt="Útmenti kameraoszlop, kültéri szekrénnyel" loading="lazy"><div class="cap"><small>Kamerarendszer</small>Útmenti kameraoszlop, kültéri szekrénnyel</div></div>
+      <div class="item" data-cat="kamera" data-full="kepek/kamera-oszlop-epitkezes.jpg"><img src="kepek/kicsi/kamera-oszlop-epitkezes.jpg" alt="Kameraoszlop építési területen" loading="lazy"><div class="cap"><small>Kamerarendszer</small>Kameraoszlop építési területen</div></div>
+      <div class="item" data-cat="kamera" data-full="kepek/kamera-napelemes.jpg"><img src="kepek/kicsi/kamera-napelemes.jpg" alt="Napelemes WiFi kamera erkélyen" loading="lazy"><div class="cap"><small>Kamerarendszer</small>Napelemes WiFi kamera erkélyen</div></div>
+      <div class="item" data-cat="kamera" data-full="kepek/kamera-monitor-rack.jpg"><img src="kepek/kicsi/kamera-monitor-rack.jpg" alt="Megfigyelő monitor és fali rack" loading="lazy"><div class="cap"><small>Kamerarendszer</small>Megfigyelő monitor és fali rack</div></div>
+      <div class="item" data-cat="kapu" data-full="kepek/kapu-szarnyas-motor.jpg"><img src="kepek/kicsi/kapu-szarnyas-motor.jpg" alt="Szárnyas kapu motor telepítése" loading="lazy"><div class="cap"><small>Kapumozgató</small>Szárnyas kapu motor telepítése</div></div>
+      <div class="item" data-cat="kapu" data-full="kepek/kapu-szarnyas-ketszarnyu.jpg"><img src="kepek/kicsi/kapu-szarnyas-ketszarnyu.jpg" alt="Kétszárnyú kapu automatizálása" loading="lazy"><div class="cap"><small>Kapumozgató</small>Kétszárnyú kapu automatizálása</div></div>
+      <div class="item" data-cat="villany" data-full="kepek/villany-lakaseloszto.jpg"><img src="kepek/kicsi/villany-lakaseloszto.jpg" alt="Lakáselosztó, rendezett bekötés" loading="lazy"><div class="cap"><small>Villanyszerelés</small>Lakáselosztó, rendezett bekötés</div></div>
+      <div class="item" data-cat="villany" data-full="kepek/villany-eloszto-feliratozott.jpg"><img src="kepek/kicsi/villany-eloszto-feliratozott.jpg" alt="Feliratozott elosztószekrény" loading="lazy"><div class="cap"><small>Villanyszerelés</small>Feliratozott elosztószekrény</div></div>
+      <div class="item" data-cat="villany" data-full="kepek/villany-merohely.jpg"><img src="kepek/kicsi/villany-merohely.jpg" alt="Mérőhely és túlfeszültség-védelem" loading="lazy"><div class="cap"><small>Villanyszerelés</small>Mérőhely és túlfeszültség-védelem</div></div>
+      <div class="item" data-cat="villany" data-full="kepek/villany-szerelvenyezes-ujepitesu.jpg"><img src="kepek/kicsi/villany-szerelvenyezes-ujepitesu.jpg" alt="Csövezés és dobozolás új építésű házban" loading="lazy"><div class="cap"><small>Villanyszerelés</small>Csövezés és dobozolás új építésű házban</div></div>
+      <div class="item" data-cat="vezerles" data-full="kepek/vezerles-szekrenysor-kabeltalca.jpg"><img src="kepek/kicsi/vezerles-szekrenysor-kabeltalca.jpg" alt="Vezérlőegységek kábeltálcával" loading="lazy"><div class="cap"><small>Vezérlés</small>Vezérlőegységek kábeltálcával</div></div>
+      <div class="item" data-cat="riaszto" data-full="kepek/vezerles-panel-akkus.jpg"><img src="kepek/kicsi/vezerles-panel-akkus.jpg" alt="Riasztóközpont akkumulátoros háttérrel" loading="lazy"><div class="cap"><small>Riasztó</small>Riasztóközpont akkumulátoros háttérrel</div></div>
+      <div class="item" data-cat="vezerles" data-full="kepek/vezerles-szekreny-belso.jpg"><img src="kepek/kicsi/vezerles-szekreny-belso.jpg" alt="Vezérlőszekrény belseje" loading="lazy"><div class="cap"><small>Vezérlés</small>Vezérlőszekrény belseje</div></div>
+      <div class="item" data-cat="riaszto" data-full="kepek/riaszto-kozpont.jpg"><img src="kepek/kicsi/riaszto-kozpont.jpg" alt="Riasztóközpont bekötése" loading="lazy"><div class="cap"><small>Riasztó</small>Riasztóközpont bekötése</div></div>
+      <div class="item" data-cat="halozat" data-full="kepek/halozat-kulteri-szekreny.jpg"><img src="kepek/kicsi/halozat-kulteri-szekreny.jpg" alt="Kültéri szekrény switch-csel és szünetmentessel" loading="lazy"><div class="cap"><small>Hálózat</small>Kültéri szekrény switch-csel és szünetmentessel</div></div>
+      <div class="item" data-cat="halozat" data-full="kepek/halozat-fali-rack.jpg"><img src="kepek/kicsi/halozat-fali-rack.jpg" alt="Fali rack szekrény, rögzítő és switch" loading="lazy"><div class="cap"><small>Hálózat</small>Fali rack szekrény, rögzítő és switch</div></div>
+      <div class="item" data-cat="auto" data-full="kepek/auto-okosotthon-szekreny.jpg"><img src="kepek/kicsi/auto-okosotthon-szekreny.jpg" alt="Okosotthon-vezérlő szekrény relékkel" loading="lazy"><div class="cap"><small>Automatizálás</small>Okosotthon-vezérlő szekrény relékkel</div></div>
+      <div class="item" data-cat="auto" data-full="kepek/auto-sajat-fejlesztes.jpg"><img src="kepek/kicsi/auto-sajat-fejlesztes.jpg" alt="Saját fejlesztésű vezérlőpanel" loading="lazy"><div class="cap"><small>Automatizálás</small>Saját fejlesztésű vezérlőpanel</div></div>
     </div>
   </div>
 </section>
@@ -329,9 +359,8 @@
   });
   // Nagyítás (csak valódi képeknél)
   document.querySelectorAll('#gallery .item').forEach(i => i.onclick = () => {
-    const img = i.querySelector('img');
-    if (!img) return;
-    document.getElementById('lbimg').src = img.src;
+    if (!i.dataset.full) return;
+    document.getElementById('lbimg').src = i.dataset.full;
     document.getElementById('lb').classList.add('on');
   });
 </script>

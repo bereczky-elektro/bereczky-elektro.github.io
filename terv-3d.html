@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kamerarendszer – 3D terv</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--acc:#22D3EE;--bg:#070B14;--panel:rgba(10,16,28,.78);--line:rgba(148,163,184,.18);--txt:#E2E8F0;--mut:#94A3B8;--amber:#FBBF24}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;overflow:hidden}
+  #scene{position:fixed;inset:0;display:block;touch-action:none}
+  .hud{position:fixed;left:16px;top:16px;max-width:calc(100% - 32px);pointer-events:none}
+  .kicker{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;color:var(--acc)}
+  .rec{width:8px;height:8px;border-radius:50%;background:#F87171;box-shadow:0 0 10px #F87171;animation:blink 1.6s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  h1{margin:6px 0 2px;font-family:'Space Grotesk',Inter,sans-serif;font-size:clamp(22px,4vw,34px);line-height:1.1;letter-spacing:-.5px;color:#F8FAFC}
+  .sub{font-size:13px;color:var(--mut)}
+  .bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;flex-direction:column;gap:10px;align-items:center;width:min(760px,calc(100% - 24px))}
+  .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px;border-radius:16px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  button{font:600 13px Inter,sans-serif;color:var(--txt);background:rgba(30,41,59,.7);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+  button:hover{border-color:rgba(34,211,238,.5)}
+  button[aria-pressed="true"]{background:rgba(34,211,238,.16);border-color:var(--acc);color:#CFFAFE}
+  .cam{width:44px;padding:0;font-family:'JetBrains Mono',monospace;font-size:15px;border-radius:22px}
+  .cam[aria-pressed="true"]{background:var(--acc);color:#04131A;box-shadow:0 0 16px rgba(34,211,238,.6)}
+  .info{position:fixed;right:16px;top:16px;width:min(300px,calc(100% - 32px));padding:14px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:13px;line-height:19px;transition:opacity .2s}
+  .info b{display:block;font-size:15px;color:#F8FAFC;margin-bottom:2px}
+  .info .tag{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--acc)}
+  .hint{font-size:12px;color:var(--mut)}
+  @media (max-width:700px){.info{top:auto;bottom:178px;right:12px;left:12px;width:auto}}
+  .err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--mut)}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<canvas id="scene" aria-label="Forgatható 3D telekmodell a kamerák látószögeivel"></canvas>
+
+<div class="hud">
+  <div class="kicker"><span class="rec"></span>CCTV · 3D LEFEDETTSÉG</div>
+  <h1>Kamerarendszer – 3D terv</h1>
+  <div class="sub">Forgatás: húzás · Nagyítás: görgő / csípés · tájékoztató modell</div>
+</div>
+
+<div class="info" id="info" aria-live="polite">
+  <span class="tag">ÁTTEKINTÉS</span>
+  <b>7 kamera · 1 kapu</b>
+  <span class="hint">Koppints egy számra, és a nézet ráfókuszál az adott kamerára.</span>
+</div>
+
+<div class="bar">
+  <div class="row" role="group" aria-label="Kamerák">
+    <button class="cam" data-cam="0" aria-pressed="true" aria-label="Összes kamera" style="width:auto;padding:0 14px;font-family:Inter,sans-serif;font-size:13px">Mind</button>
+    <button class="cam" data-cam="1" aria-pressed="false" aria-label="1. kamera">1</button>
+    <button class="cam" data-cam="2" aria-pressed="false" aria-label="2. kamera">2</button>
+    <button class="cam" data-cam="3" aria-pressed="false" aria-label="3. kamera">3</button>
+    <button class="cam" data-cam="4" aria-pressed="false" aria-label="4. kamera">4</button>
+    <button class="cam" data-cam="5" aria-pressed="false" aria-label="5. kamera">5</button>
+    <button class="cam" data-cam="6" aria-pressed="false" aria-label="6. kamera">6</button>
+    <button class="cam" data-cam="7" aria-pressed="false" aria-label="7. kamera">7</button>
+  </div>
+  <div class="row" role="group" aria-label="Nézet">
+    <button id="v3d" aria-pressed="true">3D nézet</button>
+    <button id="vtop" aria-pressed="false">Felülnézet</button>
+    <button id="rot" aria-pressed="true">Automatikus forgatás</button>
+    <button id="fov" aria-pressed="true">Látószögek</button>
+  </div>
+</div>
+<div class="err" id="err">A 3D nézet nem tudott betöltődni ebben a böngészőben.</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+try { await document.fonts.ready; } catch (e) {}
+const S = 0.04;                 // 1 terv-pixel = 4 cm
+const CX = 524, CZ = 600;       // a telek közepe a 2D tervben
+const X = px => (px - CX) * S;
+const Z = py => (py - CZ) * S;
+
+const PLOT = { x0: 64, x1: 984, z0: 200, z1: 1000 };
+const STREET = { z0: 1032, z1: 1112 };
+const GATE = { x0: 764, x1: 828 };
+
+// id, x, y (2D terv px), irány (fok), fél-látószög, hatótáv (px), leírás
+const CAMS = [
+  [1, 760, 314, -90, 42, 280, 'Hátsó rész – sarok', 'Hátsó kert, teljes szélesség'],
+  [2, 322, 314, -50, 40, 320, 'Pajta – hátsó sarok', 'Hátsó kert, a hátsó rész mögött'],
+  [3, 322, 430, 125, 38, 300, 'Pajta – oldalfal, felső', 'Keresztben lefelé, a 4-es felé'],
+  [4, 322, 510, 235, 38, 300, 'Pajta – oldalfal, alsó', 'Keresztben felfelé, a 3-as felé'],
+  [5, 469, 656, 128, 38, 270, 'Terasz – bal oldal', 'Udvar és előkert'],
+  [6, 760, 951, 65, 28, 190, 'Első rész – oldalfal, alsó', 'Kapu és utcafront'],
+  [7, 760, 868, -18, 22, 260, 'Első rész – oldalfal, felső', 'Jobb oldali udvar'],
+];
+
+const canvas = document.getElementById('scene');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+} catch (e) {
+  document.getElementById('err').style.display = 'flex';
+  throw e;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#070B14');
+scene.fog = new THREE.Fog('#070B14', 60, 130);
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.minDistance = 12;
+controls.maxDistance = 95;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.6;
+camera.position.set(34, 32, 42);
+controls.target.set(0, 0, 2);
+
+// ---------- fények ----------
+scene.add(new THREE.HemisphereLight('#9CC3FF', '#1A2418', 0.55));
+const moon = new THREE.DirectionalLight('#C7D7FF', 1.6);
+moon.position.set(-25, 40, -18);
+moon.castShadow = true;
+moon.shadow.mapSize.set(2048, 2048);
+Object.assign(moon.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 120 });
+moon.shadow.bias = -0.0005;
+scene.add(moon);
+const warm = new THREE.PointLight('#FFB25C', 30, 18, 2);
+warm.position.set(X(550), 2.4, Z(580));
+scene.add(warm);
+
+// ---------- talaj ----------
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, metalness: 0, ...o });
+const outer = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), mat('#0B120E'));
+outer.rotation.x = -Math.PI / 2; outer.position.y = -0.02; outer.receiveShadow = true;
+scene.add(outer);
+
+const pw = (PLOT.x1 - PLOT.x0) * S, pd = (PLOT.z1 - PLOT.z0) * S;
+const lawn = new THREE.Mesh(new THREE.PlaneGeometry(pw, pd), mat('#1C3A26'));
+lawn.rotation.x = -Math.PI / 2;
+lawn.position.set(X((PLOT.x0 + PLOT.x1) / 2), 0, Z((PLOT.z0 + PLOT.z1) / 2));
+lawn.receiveShadow = true;
+scene.add(lawn);
+const grid = new THREE.GridHelper(Math.max(pw, pd), 23, '#3E6B4C', '#3E6B4C');
+grid.material.transparent = true; grid.material.opacity = 0.16;
+grid.position.copy(lawn.position).setY(0.01);
+scene.add(grid);
+
+// járda + utca
+const sidewalk = new THREE.Mesh(new THREE.BoxGeometry(70, 0.12, (STREET.z0 - PLOT.z1) * S), mat('#3A4250'));
+sidewalk.position.set(0, 0.06, Z((PLOT.z1 + STREET.z0) / 2)); sidewalk.receiveShadow = true;
+scene.add(sidewalk);
+const road = new THREE.Mesh(new THREE.PlaneGeometry(220, (STREET.z1 - STREET.z0) * S), mat('#16191F', { roughness: 0.75 }));
+road.rotation.x = -Math.PI / 2; road.position.set(0, 0.005, Z((STREET.z0 + STREET.z1) / 2)); road.receiveShadow = true;
+scene.add(road);
+const dashMat = new THREE.MeshBasicMaterial({ color: '#CBD5E1' });
+for (let x = -60; x < 60; x += 4) {
+  const d = new THREE.Mesh(new THREE.PlaneGeometry(2, 0.15), dashMat);
+  d.rotation.x = -Math.PI / 2; d.position.set(x, 0.01, Z((STREET.z0 + STREET.z1) / 2));
+  scene.add(d);
+}
+
+// ---------- épületek ----------
+function building({ x0, z0, x1, z1, h, rh, wall, roof, ridge }) {
+  const g = new THREE.Group();
+  const w = (x1 - x0) * S, d = (z1 - z0) * S, cx = X((x0 + x1) / 2), cz = Z((z0 + z1) / 2);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(wall, { roughness: 0.85 }));
+  body.position.set(cx, h / 2, cz); body.castShadow = body.receiveShadow = true;
+  g.add(body);
+  const span = (ridge === 'z' ? w : d) + 0.6, len = (ridge === 'z' ? d : w) + 0.6;
+  const shape = new THREE.Shape();
+  shape.moveTo(-span / 2, 0); shape.lineTo(span / 2, 0); shape.lineTo(0, rh); shape.lineTo(-span / 2, 0);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: len, bevelEnabled: false });
+  geo.translate(0, 0, -len / 2);
+  const r = new THREE.Mesh(geo, mat(roof, { roughness: 0.7 }));
+  if (ridge === 'x') r.rotation.y = Math.PI / 2;
+  r.position.set(cx, h, cz); r.castShadow = true;
+  g.add(r);
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: '#0B1220', transparent: true, opacity: 0.6 }));
+  edges.rotation.copy(r.rotation); edges.position.copy(r.position);
+  g.add(edges);
+  scene.add(g);
+  return g;
+}
+building({ x0: 469, z0: 314, x1: 760, z1: 513, h: 3.0, rh: 2.4, wall: '#D8D2C4', roof: '#7A3B2E', ridge: 'x' }); // hátsó rész
+building({ x0: 469, z0: 701, x1: 760, z1: 979, h: 3.0, rh: 2.8, wall: '#E4DED0', roof: '#7A3B2E', ridge: 'x' }); // első rész
+building({ x0: 322, z0: 314, x1: 469, z1: 614, h: 3.6, rh: 2.2, wall: '#6B4A33', roof: '#3A3F47', ridge: 'z' }); // pajta
+
+// ablakok (meleg fény)
+const winMat = new THREE.MeshStandardMaterial({ color: '#FFCF8A', emissive: '#FFB45C', emissiveIntensity: 1.2 });
+[[600, 979.1, 0], [680, 979.1, 0], [530, 979.1, 0], [760.1, 760, 1], [760.1, 420, 1], [620, 313.9, 0]].forEach(([px, pz, side]) => {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.2), winMat);
+  m.position.set(X(px), 1.6, Z(pz));
+  if (side) m.rotation.y = Math.PI / 2;
+  if (pz < 400) m.rotation.y = Math.PI;
+  scene.add(m);
+});
+
+// terasz: burkolat + pergola
+{
+  const x0 = 469, x1 = 632, z0 = 513, z1 = 701;
+  const w = (x1 - x0) * S, d = (z1 - z0) * S, cx = X((x0 + x1) / 2), cz = Z((z0 + z1) / 2);
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(w, 0.18, d), mat('#8A6A4A', { roughness: 0.8 }));
+  deck.position.set(cx, 0.09, cz); deck.receiveShadow = true; scene.add(deck);
+  const wood = mat('#5A4030');
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.7, 0.16), wood);
+    p.position.set(cx + sx * (w / 2 - 0.15), 1.35, cz + sz * (d / 2 - 0.15)); p.castShadow = true; scene.add(p);
+  });
+  for (let i = 0; i <= 8; i++) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, 0.1, 0.1), wood);
+    b.position.set(cx, 2.75, cz - d / 2 + (d * i) / 8); b.castShadow = true; scene.add(b);
+  }
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(w, 0.04, d), new THREE.MeshStandardMaterial({ color: '#9FB7D9', transparent: true, opacity: 0.18, roughness: 0.1 }));
+  glass.position.set(cx, 2.83, cz); scene.add(glass);
+}
+
+// ---------- kerítés + kapu ----------
+const fenceMat = mat('#4B5563', { roughness: 0.6, metalness: 0.3 });
+function fenceLine(ax, az, bx, bz, skip) {
+  const len = Math.hypot(bx - ax, bz - az) * S;
+  const steps = Math.round(len / 2.2);
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps, px = ax + (bx - ax) * t, pz = az + (bz - az) * t;
+    if (skip && skip(px, pz)) continue;
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.2, 0.08), fenceMat);
+    post.position.set(X(px), 0.6, Z(pz)); post.castShadow = true; scene.add(post);
+  }
+  const isX = az === bz;
+  const segs = isX ? [[ax, bx]] : [[az, bz]];
+  let parts = segs;
+  if (skip && isX) parts = [[ax, GATE.x0], [GATE.x1, bx]];
+  parts.forEach(([a, b]) => {
+    [0.35, 1.05].forEach(y => {
+      const l = Math.abs(b - a) * S;
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(isX ? l : 0.04, 0.05, isX ? 0.04 : l), fenceMat);
+      rail.position.set(isX ? X((a + b) / 2) : X(ax), y, isX ? Z(az) : Z((a + b) / 2));
+      scene.add(rail);
+    });
+  });
+}
+fenceLine(PLOT.x0, PLOT.z0, PLOT.x1, PLOT.z0);
+fenceLine(PLOT.x0, PLOT.z0, PLOT.x0, PLOT.z1);
+fenceLine(PLOT.x1, PLOT.z0, PLOT.x1, PLOT.z1);
+fenceLine(PLOT.x0, PLOT.z1, PLOT.x1, PLOT.z1, (px) => px > GATE.x0 - 10 && px < GATE.x1 + 10);
+
+// kapu
+const gateMat = new THREE.MeshStandardMaterial({ color: '#F59E0B', emissive: '#F59E0B', emissiveIntensity: 0.45, metalness: 0.4, roughness: 0.4 });
+[GATE.x0, GATE.x1].forEach(px => {
+  const p = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.6, 0.18), gateMat);
+  p.position.set(X(px), 0.8, Z(PLOT.z1)); p.castShadow = true; scene.add(p);
+});
+for (let i = 0; i < 7; i++) {
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.2, 0.04), gateMat);
+  bar.position.set(X(GATE.x0) + 0.3 + i * (((GATE.x1 - GATE.x0) * S - 0.6) / 6), 0.7, Z(PLOT.z1));
+  scene.add(bar);
+}
+[0.2, 1.25].forEach(y => {
+  const r = new THREE.Mesh(new THREE.BoxGeometry((GATE.x1 - GATE.x0) * S - 0.2, 0.06, 0.06), gateMat);
+  r.position.set(X((GATE.x0 + GATE.x1) / 2), y, Z(PLOT.z1)); scene.add(r);
+});
+const gateGlow = new THREE.PointLight('#F59E0B', 6, 6, 2);
+gateGlow.position.set(X((GATE.x0 + GATE.x1) / 2), 1.2, Z(PLOT.z1) + 0.5);
+scene.add(gateGlow);
+
+// fák
+function tree(px, pz, s = 1) {
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.15 * s, 0.2 * s, 1.6 * s, 8), mat('#4A3426'));
+  trunk.position.set(X(px), 0.8 * s, Z(pz)); trunk.castShadow = true; scene.add(trunk);
+  const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6 * s, 1), mat('#2F5A3A', { flatShading: true }));
+  crown.position.set(X(px), 2.6 * s, Z(pz)); crown.castShadow = true; scene.add(crown);
+}
+tree(900, 560, 1.1); tree(130, 930, 0.9); tree(930, 250, 0.8);
+
+// ---------- szöveg-sprite-ok ----------
+function textSprite(text, { color = '#E2E8F0', bg = null, font = '700 64px "Space Grotesk", Inter, sans-serif', scale = 1, circle = false, depthTest = true } = {}) {
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d');
+  ctx.font = font;
+  const tw = Math.ceil(ctx.measureText(text).width);
+  c.width = circle ? 128 : tw + 48; c.height = 128;
+  const g = c.getContext('2d');
+  g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (circle) {
+    g.shadowColor = bg; g.shadowBlur = 24;
+    g.fillStyle = bg; g.beginPath(); g.arc(64, 64, 44, 0, Math.PI * 2); g.fill();
+    g.shadowBlur = 0; g.lineWidth = 6; g.strokeStyle = '#0B1220'; g.stroke();
+  } else if (bg) {
+    g.fillStyle = bg; const r = 24;
+    g.beginPath(); g.roundRect(4, 20, c.width - 8, 88, r); g.fill();
+  }
+  g.fillStyle = color; g.fillText(text, c.width / 2, 68);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest, transparent: true }));
+  sp.scale.set((c.width / 128) * scale, scale, 1);
+  if (!depthTest) sp.renderOrder = 10;
+  return sp;
+}
+const lbl = (t, px, pz, y) => { const s = textSprite(t, { bg: 'rgba(7,11,20,.72)', font: '600 52px Inter, sans-serif', scale: 1.3 }); s.position.set(X(px), y, Z(pz)); scene.add(s); };
+lbl('Hátsó rész', 614, 413, 7.0);
+lbl('Első rész', 614, 840, 7.4);
+lbl('Pajta', 395, 464, 7.4);
+lbl('Terasz', 550, 607, 4.0);
+{ const s = textSprite('KAPU', { color: '#FBBF24', bg: 'rgba(7,11,20,.8)', font: '700 52px "JetBrains Mono", monospace', scale: 1.1 }); s.position.set(X((GATE.x0 + GATE.x1) / 2), 2.4, Z(PLOT.z1)); scene.add(s); }
+{ const s = textSprite('UTCA', { color: '#64748B', font: '700 64px "Space Grotesk", sans-serif', scale: 2 }); s.position.set(X(200), 0.6, Z(1072)); scene.add(s); }
+
+// ---------- kamerák + látószögek ----------
+const ACC = new THREE.Color('#22D3EE');
+const CAM_H = 2.7;
+function rayLimit(px, pz, dx, dz, maxR, allowStreet) {
+  const z1 = allowStreet ? STREET.z1 : PLOT.z1;
+  let t = maxR;
+  if (dx > 0) t = Math.min(t, (PLOT.x1 - px) / dx);
+  if (dx < 0) t = Math.min(t, (PLOT.x0 - px) / dx);
+  if (dz > 0) t = Math.min(t, (z1 - pz) / dz);
+  if (dz < 0) t = Math.min(t, (PLOT.z0 - pz) / dz);
+  return Math.max(t, 0);
+}
+const camObjs = {};
+const bodyMat = new THREE.MeshStandardMaterial({ color: '#E5E7EB', roughness: 0.4, metalness: 0.2 });
+const lensMat = new THREE.MeshStandardMaterial({ color: '#0B1220', emissive: '#22D3EE', emissiveIntensity: 1.5 });
+
+CAMS.forEach(([id, px, pz, dir, half, R, title, desc]) => {
+  const grp = new THREE.Group();
+  const rad = THREE.MathUtils.degToRad(dir);
+  const dx = Math.cos(rad), dz = Math.sin(rad);
+  const ox = px + dx * 6, oz = pz + dz * 6; // kicsit a falon kívül
+  const apex = new THREE.Vector3(X(ox), CAM_H, Z(oz));
+
+  // ív pontjai a talajon
+  const N = 40, pts = [];
+  for (let i = 0; i <= N; i++) {
+    const a = THREE.MathUtils.degToRad(dir - half + (2 * half * i) / N);
+    const ux = Math.cos(a), uz = Math.sin(a);
+    const r = rayLimit(ox, oz, ux, uz, R, id === 6);
+    pts.push([ox + ux * r, oz + uz * r]);
+  }
+  // talaj-legyező, sugárirányú elhalványulással
+  const RINGS = 8, pos = [], col = [], idx = [];
+  const base = [X(ox), Z(oz)];
+  for (let ring = 0; ring <= RINGS; ring++) {
+    const f = ring / RINGS;
+    const alpha = ring === 0 ? 0.6 : 0.55 * Math.pow(1 - f, 1.3) + 0.04;
+    for (let i = 0; i <= N; i++) {
+      const [qx, qz] = pts[i];
+      pos.push(base[0] + (X(qx) - base[0]) * f, 0.03, base[1] + (Z(qz) - base[1]) * f);
+      col.push(ACC.r, ACC.g, ACC.b, alpha);
+    }
+  }
+  for (let ring = 0; ring < RINGS; ring++) for (let i = 0; i < N; i++) {
+    const a = ring * (N + 1) + i, b = a + 1, c = a + N + 1, d = c + 1;
+    idx.push(a, c, b, b, c, d);
+  }
+  const gGeo = new THREE.BufferGeometry();
+  gGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  gGeo.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+  gGeo.setIndex(idx);
+  const groundMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+  const ground = new THREE.Mesh(gGeo, groundMat);
+  grp.add(ground);
+
+  // térbeli "fénykúp" a kamerától a talajig
+  const fPos = [];
+  for (let i = 0; i < N; i++) {
+    const [ax, az] = pts[i], [bx, bz] = pts[i + 1];
+    fPos.push(apex.x, apex.y, apex.z, X(ax), 0.03, Z(az), X(bx), 0.03, Z(bz));
+  }
+  // két oldalfal
+  fPos.push(apex.x, apex.y, apex.z, X(ox), 0.03, Z(oz), X(pts[0][0]), 0.03, Z(pts[0][1]));
+  fPos.push(apex.x, apex.y, apex.z, X(ox), 0.03, Z(oz), X(pts[N][0]), 0.03, Z(pts[N][1]));
+  const fGeo = new THREE.BufferGeometry();
+  fGeo.setAttribute('position', new THREE.Float32BufferAttribute(fPos, 3));
+  const fanMat = new THREE.MeshBasicMaterial({ color: ACC, transparent: true, opacity: 0.07, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+  grp.add(new THREE.Mesh(fGeo, fanMat));
+
+  // élek
+  const ePts = [apex, new THREE.Vector3(X(pts[0][0]), 0.04, Z(pts[0][1])), apex, new THREE.Vector3(X(pts[N][0]), 0.04, Z(pts[N][1]))];
+  const arc = [];
+  for (let i = 0; i < N; i++) arc.push(new THREE.Vector3(X(pts[i][0]), 0.04, Z(pts[i][1])), new THREE.Vector3(X(pts[i + 1][0]), 0.04, Z(pts[i + 1][1])));
+  const lineMat = new THREE.LineDashedMaterial({ color: ACC, dashSize: 0.5, gapSize: 0.35, transparent: true, opacity: 0.9 });
+  const lines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([...ePts, ...arc]), lineMat);
+  lines.computeLineDistances();
+  grp.add(lines);
+
+  // kamera test
+  const body = new THREE.Group();
+  const housing = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.26, 0.26), bodyMat);
+  housing.position.x = 0.12; housing.castShadow = true;
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.06, 16), lensMat);
+  lens.rotation.z = Math.PI / 2; lens.position.x = 0.4;
+  const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.3, 0.08), bodyMat);
+  bracket.position.set(-0.12, 0.12, 0);
+  body.add(housing, lens, bracket);
+  body.position.set(X(px), CAM_H, Z(pz));
+  body.rotation.y = -rad;
+  body.rotation.z = -0.35; // lefelé dönt
+  scene.add(body);
+
+  // számjelvény
+  const badge = textSprite(String(id), { color: '#04131A', bg: '#22D3EE', font: '700 60px "JetBrains Mono", monospace', circle: true, scale: 1.25, depthTest: false });
+  badge.position.set(X(px), CAM_H + 1.1, Z(pz));
+  scene.add(badge);
+
+  scene.add(grp);
+  camObjs[id] = { grp, groundMat, fanMat, lineMat, badge, apex, title, desc, center: new THREE.Vector3(X(ox + dx * R * 0.35), 0, Z(oz + dz * R * 0.35)), dir: rad };
+});
+
+// ---------- interakció ----------
+let selected = 0, fovOn = true;
+const info = document.getElementById('info');
+function applyHighlight() {
+  Object.entries(camObjs).forEach(([id, o]) => {
+    const on = selected === 0 || +id === selected;
+    o.grp.visible = fovOn;
+    o.groundMat.opacity = on ? 1 : 0.18;
+    o.fanMat.opacity = on ? (selected ? 0.13 : 0.07) : 0.015;
+    o.lineMat.opacity = on ? 0.9 : 0.15;
+    o.badge.material.opacity = on ? 1 : 0.35;
+  });
+}
+let anim = null;
+function flyTo(pos, target, ms = 900) {
+  anim = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: target, start: performance.now(), ms };
+}
+function selectCam(id) {
+  selected = id;
+  document.querySelectorAll('.cam').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.cam === id)));
+  if (id === 0) {
+    info.innerHTML = '<span class="tag">ÁTTEKINTÉS</span><b>7 kamera · 1 kapu</b><span class="hint">Koppints egy számra, és a nézet ráfókuszál az adott kamerára.</span>';
+    flyTo(new THREE.Vector3(34, 32, 42), new THREE.Vector3(0, 0, 2));
+  } else {
+    const o = camObjs[id];
+    info.innerHTML = `<span class="tag">KAMERA ${id}</span><b>${o.title}</b>${o.desc}`;
+    // nézőpont: a kamera mögül, magasabbról
+    const back = new THREE.Vector3(-Math.cos(o.dir), 0, -Math.sin(o.dir));
+    const pos = o.apex.clone().addScaledVector(back, 9).add(new THREE.Vector3(0, 9, 0));
+    flyTo(pos, o.center.clone());
+    setRotate(false);
+  }
+  applyHighlight();
+}
+document.querySelectorAll('.cam').forEach(b => b.addEventListener('click', () => selectCam(+b.dataset.cam)));
+
+const bRot = document.getElementById('rot'), bFov = document.getElementById('fov'), b3d = document.getElementById('v3d'), bTop = document.getElementById('vtop');
+function setRotate(v) { controls.autoRotate = v; bRot.setAttribute('aria-pressed', String(v)); }
+bRot.addEventListener('click', () => setRotate(!controls.autoRotate));
+bFov.addEventListener('click', () => { fovOn = !fovOn; bFov.setAttribute('aria-pressed', String(fovOn)); applyHighlight(); });
+b3d.addEventListener('click', () => {
+  b3d.setAttribute('aria-pressed', 'true'); bTop.setAttribute('aria-pressed', 'false');
+  flyTo(new THREE.Vector3(34, 32, 42), new THREE.Vector3(0, 0, 2));
+});
+bTop.addEventListener('click', () => {
+  bTop.setAttribute('aria-pressed', 'true'); b3d.setAttribute('aria-pressed', 'false');
+  setRotate(false);
+  flyTo(new THREE.Vector3(0.01, 62, 3.5), new THREE.Vector3(0, 0, 3));
+});
+controls.addEventListener('start', () => { anim = null; });
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = w < 700 ? 55 : 42;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+applyHighlight();
+
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+renderer.setAnimationLoop((now) => {
+  if (anim) {
+    const t = Math.min(1, (now - anim.start) / anim.ms), e = ease(t);
+    camera.position.lerpVectors(anim.p0, anim.p1, e);
+    controls.target.lerpVectors(anim.t0, anim.t1, e);
+    if (t >= 1) anim = null;
+  }
+  const pulse = 1.2 + Math.sin(now / 300) * 0.6;
+  lensMat.emissiveIntensity = pulse;
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
