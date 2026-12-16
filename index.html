@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bereczky Péter Ev. – Villanyszerelés és gyengeáram | Sárvár</title>
+<meta name="description" content="Villanyszerelés, kapumozgatók, riasztó- és kamerarendszerek, informatikai hálózat és automatizálás Sárváron és környékén. Bereczky Péter egyéni vállalkozó.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e14; --bg2:#10161f; --card:#141c27; --line:#223042;
+    --text:#e6edf5; --muted:#8a9bb0; --accent:#22d3c5; --accent2:#3b82f6; --warn:#fbbf24;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+  h1,h2,h3{font-family:"Space Grotesk",sans-serif;line-height:1.15}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:50;background:rgba(10,14,20,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-family:"Space Grotesk";font-weight:700}
+  .logo-mark{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#06121a;font-size:18px}
+  .logo small{display:block;font-family:Inter;font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.04em}
+  .menu{display:flex;gap:26px;font-size:14px;color:var(--muted)}
+  .menu a:hover{color:var(--accent)}
+  .nav-call{padding:8px 14px;border:1px solid var(--accent);border-radius:8px;color:var(--accent);font-size:14px;font-weight:600}
+  .burger{display:none;background:none;border:0;color:var(--text);font-size:26px;cursor:pointer}
+
+  /* HERO */
+  .hero{position:relative;overflow:hidden;padding:110px 0 90px;border-bottom:1px solid var(--line)}
+  .hero::before{content:"";position:absolute;inset:0;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:48px 48px;opacity:.35;mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 70%)}
+  .hero::after{content:"";position:absolute;width:520px;height:520px;right:-120px;top:-120px;border-radius:50%;
+    background:radial-gradient(circle,rgba(34,211,197,.22),transparent 65%)}
+  .hero .wrap{position:relative;z-index:1}
+  .tag{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--accent);border:1px solid rgba(34,211,197,.35);padding:6px 12px;border-radius:999px;margin-bottom:22px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+  .hero h1{font-size:clamp(34px,6vw,62px);max-width:780px}
+  .hero h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);font-size:18px;max-width:600px;margin:20px 0 34px}
+  .btns{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{padding:14px 22px;border-radius:10px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+  .btn-primary{background:var(--accent);color:#06121a}
+  .btn-primary:hover{filter:brightness(1.1)}
+  .btn-ghost{border:1px solid var(--line);background:var(--bg2)}
+  .btn-ghost:hover{border-color:var(--accent)}
+  .stats{display:flex;gap:40px;margin-top:56px;flex-wrap:wrap}
+  .stats div{border-left:2px solid var(--accent);padding-left:14px}
+  .stats b{display:block;font-family:"Space Grotesk";font-size:20px}
+  .stats span{font-size:13px;color:var(--muted)}
+
+  /* SECTIONS */
+  section{padding:90px 0}
+  .head{margin-bottom:44px}
+  .head .eyebrow{font-size:13px;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+  .head h2{font-size:clamp(28px,4vw,40px);margin-top:8px}
+  .head p{color:var(--muted);max-width:600px;margin-top:10px}
+
+  /* SERVICES */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;transition:.25s}
+  .card:hover{border-color:var(--accent);transform:translateY(-3px)}
+  .ico{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:rgba(34,211,197,.1);color:var(--accent);margin-bottom:18px}
+  .ico svg{width:26px;height:26px}
+  .card h3{font-size:20px;margin-bottom:8px}
+  .card p{color:var(--muted);font-size:15px}
+  .card ul{list-style:none;margin-top:14px;font-size:14px;color:var(--text)}
+  .card li{padding:4px 0 4px 18px;position:relative}
+  .card li::before{content:"";position:absolute;left:0;top:12px;width:8px;height:2px;background:var(--accent)}
+
+  /* GALLERY */
+  #referenciak{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+  .filters button{background:var(--card);border:1px solid var(--line);color:var(--muted);padding:8px 14px;border-radius:999px;font-size:13px;cursor:pointer;font-family:inherit}
+  .filters button.on,.filters button:hover{border-color:var(--accent);color:var(--accent)}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+  .item{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--card);cursor:pointer}
+  .item img{width:100%;height:100%;object-fit:cover;transition:.4s}
+  .item:hover img{transform:scale(1.05)}
+  .ph{width:100%;height:100%;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:13px;
+      background:repeating-linear-gradient(45deg,#141c27,#141c27 12px,#111822 12px,#111822 24px)}
+  .ph svg{width:36px;height:36px;color:var(--line);margin:0 auto 6px;display:block}
+  .cap{position:absolute;left:0;right:0;bottom:0;padding:24px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:14px}
+  .cap small{display:block;color:var(--accent);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+  .item.hide{display:none}
+  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+  .lightbox.on{display:flex}
+  .lightbox img{max-width:100%;max-height:85vh;border-radius:8px}
+  .lightbox button{position:absolute;top:16px;right:20px;background:none;border:0;color:#fff;font-size:34px;cursor:pointer}
+
+  /* WHY */
+  .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+  .why div{padding:22px;border-radius:12px;border:1px solid var(--line)}
+  .why b{display:block;font-family:"Space Grotesk";font-size:17px;margin-bottom:6px}
+  .why span{color:var(--muted);font-size:14px}
+  .why i{font-style:normal;color:var(--accent);font-family:"Space Grotesk";font-size:13px}
+
+  /* CONTACT */
+  .contact{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:stretch}
+  .cbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:32px}
+  .cline{display:flex;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+  .cline:last-child{border:0}
+  .cline .ico{margin:0;flex-shrink:0}
+  .cline small{color:var(--muted);font-size:12px;display:block}
+  .cline b{font-size:17px}
+  .cline a:hover b{color:var(--accent)}
+  .cta{background:linear-gradient(135deg,rgba(34,211,197,.14),rgba(59,130,246,.14));border:1px solid rgba(34,211,197,.35);border-radius:16px;padding:32px;display:flex;flex-direction:column;justify-content:center}
+  .cta h3{font-size:24px;margin-bottom:10px}
+  .cta p{color:var(--muted);margin-bottom:22px}
+
+  footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:13px}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+  .fab{display:none;position:fixed;right:16px;bottom:16px;z-index:60;width:58px;height:58px;border-radius:50%;background:var(--accent);color:#06121a;place-items:center;box-shadow:0 6px 24px rgba(34,211,197,.45)}
+  .fab svg{width:26px;height:26px}
+
+  @media(max-width:820px){
+    .menu,.nav-call{display:none}
+    .burger{display:block}
+    .menu.open{display:flex;flex-direction:column;position:absolute;top:64px;left:0;right:0;background:var(--bg2);padding:20px;border-bottom:1px solid var(--line);gap:16px;font-size:16px}
+    .contact{grid-template-columns:1fr}
+    .hero{padding:70px 0 60px}
+    section{padding:64px 0}
+    .fab{display:grid}
+    .grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="#" class="logo">
+      <div class="logo-mark">⚡</div>
+      <div>Bereczky Péter<small>VILLANY · GYENGEÁRAM</small></div>
+    </a>
+    <div class="menu" id="menu">
+      <a href="#szolgaltatasok">Szolgáltatások</a>
+      <a href="#referenciak">Referenciák</a>
+      <a href="#miert">Miért engem?</a>
+      <a href="#kapcsolat">Kapcsolat</a>
+    </div>
+    <a href="tel:+36305085144" class="nav-call">06 30 508 5144</a>
+    <button class="burger" aria-label="Menü" onclick="document.getElementById('menu').classList.toggle('open')">☰</button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="tag"><span class="dot"></span> Sárvár és környéke</div>
+    <h1>Villanyszerelés és <span>gyengeáramú rendszerek</span> egy kézből</h1>
+    <p>Kapumozgatók, riasztó- és kamerarendszerek, informatikai hálózat és automatizálás – tervezéstől a beüzemelésig, megbízhatóan.</p>
+    <div class="btns">
+      <a href="tel:+36305085144" class="btn btn-primary">📞 Hívjon most</a>
+      <a href="#referenciak" class="btn btn-ghost">Referenciamunkák →</a>
+    </div>
+    <div class="stats">
+      <div><b>Erős- és gyengeáram</b><span>egy szakembertől</span></div>
+      <div><b>Ingyenes felmérés</b><span>a helyszínen</span></div>
+      <div><b>Sárvár + 30 km</b><span>kiszállási terület</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="szolgaltatasok">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">Szolgáltatások</div>
+      <h2>Mivel foglalkozom?</h2>
+      <p>Családi házaktól üzletekig és telephelyekig – új kiépítés, bővítés, javítás és karbantartás.</p>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="ico"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <h3>Villanyszerelés</h3>
+        <p>Teljes körű erősáramú szerelés új és felújítandó épületekben.</p>
+        <ul><li>Új hálózat kiépítése, felújítás</li><li>Elosztószekrények, védelmek</li><li>Hibakeresés, javítás</li></ul>
+      </div>
+      <div class="card">
+        <div class="ico"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1"/><path d="M7 6v12M11 6v12M15 6v12"/></svg></div>
+        <h3>Kapumozgatók</h3>
+        <p>Úszó-, toló- és szárnyas kapuk automatizálása, garázskapuk.</p>
+        <ul><li>Motorok telepítése, beállítása</li><li>Távirányítók, fotocellák</li><li>Kaputelefon, beléptetés</li></ul>
+      </div>
+      <div class="card">
+        <div class="ico"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <h3>Riasztórendszerek</h3>
+        <p>Vagyonvédelmi rendszerek tervezése és telepítése, telefonos értesítéssel.</p>
+        <ul><li>Mozgás- és nyitásérzékelők</li><li>Mobilos vezérlés, értesítés</li><li>Bővítés, karbantartás</li></ul>
+      </div>
+      <div class="card">
+        <div class="ico"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 7h12l3 3v4l-3 3H3z"/><circle cx="9" cy="12" r="2.5"/><path d="M18 11h3v2h-3"/></svg></div>
+        <h3>Kamerarendszerek</h3>
+        <p>IP kamerarendszerek rögzítővel, telefonról is elérhető élőképpel.</p>
+        <ul><li>Kültéri és beltéri kamerák</li><li>NVR rögzítő, távoli elérés</li><li>Látószög-tervezés</li></ul>
+      </div>
+      <div class="card">
+        <div class="ico"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-2h14v2M12 12v3"/></svg></div>
+        <h3>Informatikai hálózat</h3>
+        <p>Strukturált hálózat és stabil Wi-Fi otthonra és irodába.</p>
+        <ul><li>UTP kábelezés, rack szekrény</li><li>Wi-Fi lefedettség, access pointok</li><li>Routerek, switchek beállítása</li></ul>
+      </div>
+      <div class="card">
+        <div class="ico"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9H3z"/><circle cx="12" cy="14" r="2"/><path d="M8.5 10.5a5 5 0 0 1 7 0"/></svg></div>
+        <h3>Automatizálás, okosotthon</h3>
+        <p>Világítás, redőny, fűtés és egyéb eszközök vezérlése egy helyről.</p>
+        <ul><li>Okos kapcsolók, időzítések</li><li>Redőny- és világításvezérlés</li><li>Rendszerek összekötése</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="referenciak">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">Referenciák</div>
+      <h2>Elkészült munkák</h2>
+      <p>Néhány válogatott munka az elmúlt időszakból. Kattintson a képre a nagyításhoz.</p>
+    </div>
+    <div class="filters" id="filters">
+      <button class="on" data-f="all">Összes</button>
+      <button data-f="villany">Villanyszerelés</button>
+      <button data-f="kapu">Kapumozgatók</button>
+      <button data-f="riaszto">Riasztó</button>
+      <button data-f="kamera">Kamera</button>
+      <button data-f="halozat">Hálózat</button>
+      <button data-f="auto">Automatizálás</button>
+    </div>
+
+    <!--
+      KÉPEK CSERÉJE:
+      1. Hozz létre egy "kepek" mappát az index.html mellett, és töltsd bele a fotókat.
+      2. Egy-egy elemben cseréld a <div class="ph">...</div> részt erre:
+           <img src="kepek/fajlnev.jpg" alt="Rövid leírás" loading="lazy">
+      3. A data-cat érték dönti el, melyik szűrőnél jelenik meg
+         (villany, kapu, riaszto, kamera, halozat, auto).
+      Új munkához másold le egy teljes <div class="item">...</div> blokkot.
+    -->
+    <div class="gallery" id="gallery">
+      <div class="item" data-cat="villany"><div class="ph"><div><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Fotó helye</div></div><div class="cap"><small>Villanyszerelés</small>Elosztószekrény kiépítése</div></div>
+      <div class="item" data-cat="kapu"><div class="ph"><div><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Fotó helye</div></div><div class="cap"><small>Kapumozgató</small>Tolókapu motor telepítése</div></div>
+      <div class="item" data-cat="kamera"><div class="ph"><div><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Fotó helye</div></div><div class="cap"><small>Kamerarendszer</small>Családi ház kamerarendszer</div></div>
+      <div class="item" data-cat="riaszto"><div class="ph"><div><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Fotó helye</div></div><div class="cap"><small>Riasztó</small>Riasztóközpont és kezelő</div></div>
+      <div class="item" data-cat="halozat"><div class="ph"><div><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Fotó helye</div></div><div class="cap"><small>Hálózat</small>Rack szekrény, patch panel</div></div>
+      <div class="item" data-cat="auto"><div class="ph"><div><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Fotó helye</div></div><div class="cap"><small>Automatizálás</small>Okos világításvezérlés</div></div>
+      <div class="item" data-cat="kapu"><div class="ph"><div><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Fotó helye</div></div><div class="cap"><small>Kapumozgató</small>Szárnyas kapu automatika</div></div>
+      <div class="item" data-cat="kamera"><div class="ph"><div><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Fotó helye</div></div><div class="cap"><small>Kamerarendszer</small>Telephely megfigyelőrendszer</div></div>
+      <div class="item" data-cat="villany"><div class="ph"><div><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Fotó helye</div></div><div class="cap"><small>Villanyszerelés</small>Lakásfelújítás villanyszerelése</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="miert">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">Miért engem?</div>
+      <h2>Egy szakember, minden rendszer</h2>
+    </div>
+    <div class="why">
+      <div><i>01</i><b>Minden egy kézből</b><span>Nem kell külön villanyszerelőt, kamerást és hálózatost hívni – a rendszerek összehangoltan készülnek.</span></div>
+      <div><i>02</i><b>Helyi vállalkozó</b><span>Sárváron és környékén gyorsan a helyszínen vagyok, hiba esetén is.</span></div>
+      <div><i>03</i><b>Átlátható ajánlat</b><span>Helyszíni felmérés után pontos, tételes árajánlat – meglepetések nélkül.</span></div>
+      <div><i>04</i><b>Rendezett munka</b><span>Esztétikus kivitelezés, átadás után betanítás a rendszer használatára.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="kapcsolat">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">Kapcsolat</div>
+      <h2>Kérjen ajánlatot</h2>
+      <p>Hívjon vagy írjon, és egyeztetünk egy időpontot a felmérésre.</p>
+    </div>
+    <div class="contact">
+      <div class="cbox">
+        <a href="tel:+36305085144" class="cline">
+          <div class="ico"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></div>
+          <div><small>Telefon</small><b>06 30 508 5144</b></div>
+        </a>
+        <a href="mailto:bercy9305@gmail.com?subject=Árajánlatkérés" class="cline">
+          <div class="ico"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg></div>
+          <div><small>E-mail</small><b>bercy9305@gmail.com</b></div>
+        </a>
+        <div class="cline">
+          <div class="ico"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-6 8-13a8 8 0 0 0-16 0c0 7 8 13 8 13z"/><circle cx="12" cy="9" r="3"/></svg></div>
+          <div><small>Működési terület</small><b>Sárvár és környéke</b></div>
+        </div>
+      </div>
+      <div class="cta">
+        <h3>Ingyenes helyszíni felmérés</h3>
+        <p>Írja meg röviden, milyen munkára lenne szüksége (pl. kamerarendszer, kapumotor, hálózat), és hamarosan visszajelzek.</p>
+        <div class="btns">
+          <a href="mailto:bercy9305@gmail.com?subject=Árajánlatkérés&body=Kedves Péter!%0D%0A%0D%0AA következő munkához kérnék ajánlatot:%0D%0A%0D%0ATelepülés:%0D%0ATelefonszám:" class="btn btn-primary">✉ Ajánlatkérés e-mailben</a>
+          <a href="tel:+36305085144" class="btn btn-ghost">📞 Hívás</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="ev"></span> Bereczky Péter Ev. – Villanyszerelés és gyengeáram</span>
+    <span>Sárvár és környéke</span>
+  </div>
+</footer>
+
+<a href="tel:+36305085144" class="fab" aria-label="Hívás"><svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></a>
+
+<div class="lightbox" id="lb" onclick="this.classList.remove('on')"><button aria-label="Bezárás">×</button><img id="lbimg" alt=""></div>
+
+<script>
+  document.getElementById('ev').textContent = new Date().getFullYear();
+  // Menü bezárása kattintás után (mobil)
+  document.querySelectorAll('#menu a').forEach(a => a.onclick = () => document.getElementById('menu').classList.remove('open'));
+  // Szűrők
+  document.querySelectorAll('#filters button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#filters button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    const f = b.dataset.f;
+    document.querySelectorAll('#gallery .item').forEach(i =>
+      i.classList.toggle('hide', f !== 'all' && i.dataset.cat !== f));
+  });
+  // Nagyítás (csak valódi képeknél)
+  document.querySelectorAll('#gallery .item').forEach(i => i.onclick = () => {
+    const img = i.querySelector('img');
+    if (!img) return;
+    document.getElementById('lbimg').src = img.src;
+    document.getElementById('lb').classList.add('on');
+  });
+</script>
+</body>
+</html>
